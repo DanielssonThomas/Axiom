@@ -31,6 +31,7 @@
 - Keep temporary diagnostics explicitly temporary, outside maintained dependencies, and out of committed artifacts unless their inclusion is required by the task.
 - Update canonical knowledge before adding another document. A new durable file needs a distinct purpose; incident logs and unverified explanations are not core instructions.
 - Skills and profiles reference principle IDs. Native adapters reference or generate policy from its canonical source; do not maintain independent policy copies.
+- For qualification commits that may be merged, use the contributor’s GitHub-linked commit email. Use a reserved `.invalid` address for commits confined to disposable test repositories. Never use `noreply@users.noreply.github.com` as a Git author or committer email.
 
 ## Verify and report
 
