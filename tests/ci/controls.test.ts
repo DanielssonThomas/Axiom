@@ -1,9 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { expect, test, vi } from "vitest";
 import { authorizeDispatch, parseLiveInputs, prepareReviewedBaseline, runLiveValidation } from "./live.mjs";
@@ -37,6 +38,51 @@ test("runs locked foundation and fixture checks on all three hosted platforms wi
   ]));
   expect(job.steps.find((step: { uses?: string }) => step.uses?.startsWith("actions/checkout@")).with["persist-credentials"]).toBe(false);
   expect(deterministic.jobs.deterministic.needs).toBe("platform");
+});
+
+test("rejects the placeholder in author or committer fields anywhere in the proposed history", async () => {
+  const job = workflow("foundation.yml").jobs.attribution;
+  expect(job).toMatchObject({ name: "Commit attribution" });
+  expect(job.steps.find((step: { uses?: string }) => step.uses?.startsWith("actions/checkout@")).with)
+    .toMatchObject({ "fetch-depth": 0, "persist-credentials": false });
+  expect(job.steps).toContainEqual(expect.objectContaining({ run: "node tests/ci/commit-attribution.mjs" }));
+
+  const root = await mkdtemp(join(tmpdir(), "axiom-ci-attribution-"));
+  try {
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+    git("init", "--quiet");
+    const placeholder = "noreply@users.noreply.github.com";
+    const linkedAddress = "1234+fixture@users.noreply.github.com";
+    const githubCommitter = "noreply@github.com";
+    function commit(authorEmail: string, committerEmail: string) {
+      execFileSync("git", ["-c", "commit.gpgSign=false", "commit", "--allow-empty", "-qm", "Attribution fixture"], {
+        cwd: root,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "Fixture", GIT_AUTHOR_EMAIL: authorEmail,
+          GIT_COMMITTER_NAME: "Fixture", GIT_COMMITTER_EMAIL: committerEmail,
+        },
+      });
+      return git("rev-parse", "HEAD");
+    }
+    const file = fileURLToPath(new URL("./commit-attribution.mjs", import.meta.url));
+    const check = () => spawnSync(process.execPath, [file], { cwd: root, encoding: "utf8" });
+
+    const good = commit(linkedAddress, githubCommitter);
+    expect(check().status).toBe(0);
+
+    const badAuthor = commit(placeholder, githubCommitter);
+    const badCommitter = commit(linkedAddress, placeholder.toUpperCase());
+    const head = commit(linkedAddress, githubCommitter);
+    const result = check();
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(badAuthor);
+    expect(result.stderr).toContain(badCommitter);
+    expect(result.stderr).not.toContain(good);
+    expect(result.stderr).not.toContain(head);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("limits live CI to an explicit owner-run dispatch on main and publishes one curated file", () => {

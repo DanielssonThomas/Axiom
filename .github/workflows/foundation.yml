@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  attribution:
+    name: Commit attribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check commit authors and committers
+        run: node tests/ci/commit-attribution.mjs
+
   platform:
     name: Deterministic checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
