@@ -18,10 +18,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794cd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-          package-manager-cache: false
       - name: Check commit authors and committers
         run: node tests/ci/commit-attribution.mjs
 
