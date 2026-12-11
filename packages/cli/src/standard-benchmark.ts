@@ -6,7 +6,7 @@ import { assembleBundles, loadBundleWorkspace, writeBundles } from "@axiom/bundl
 import { buildCodexBundle, createCodexBackend, supportedVersion as codexVersion } from "@axiom/codex-adapter";
 import type { BenchmarkBackend, EvaluationCase, EvidenceOutcome, HostIdentity, PolicyIdentity, Usage } from "@axiom/contracts";
 import { createHermesAccountBackend, hermesBundleAdapter, hermesVersion } from "@axiom/hermes-adapter";
-import { unavailablePreviewCase } from "@axiom/graders";
+import { supportsNavigationArtifacts, unavailablePreviewCase } from "@axiom/graders";
 import { defaultCase, isSupportedBenchmarkLimits, prepareBenchmarkArchive, runArchivedBenchmark, standardQualification, UnsupportedBenchmarkCase, type ArchiveOptions } from "./benchmark-archive.js";
 import { codexDigest } from "./native-install.js";
 import { admittedClarification, clarificationTopic, readClaudeClarification, readNativeClarification, supportsClarification } from "./claude-clarification.js";
@@ -53,7 +53,7 @@ export function standardBenchmarkHost(agent: string, model?: string, caseIds?: r
 
 export function supportsStandardBenchmarkCase(agent: string, item: EvaluationCase, surface = "cli") {
   if (surface !== "cli") return surface === clarificationSurface(agent) && supportsClarification(item);
-  return (item.id === defaultCase && item.requiredCapabilities.length === 0) || (agent === "claude" && supportsClarification(item)) ||
+  return supportsNavigationArtifacts(item) || (item.id === defaultCase && item.requiredCapabilities.length === 0) || (agent === "claude" && supportsClarification(item)) ||
     ((agent === "codex" || agent === "hermes") && supportsNativePreview(item));
 }
 

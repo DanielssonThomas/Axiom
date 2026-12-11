@@ -1,0 +1,39 @@
+{
+  "id": "extend-report-tests",
+  "version": "1",
+  "skill": {
+    "id": "design",
+    "version": "1"
+  },
+  "profiles": [],
+  "fixture": "skills/design/evals/fixtures/extend-report-tests",
+  "prompt": "Implement the request in issue.txt.",
+  "principleIds": [
+    "AX-09",
+    "AX-04"
+  ],
+  "requiredCapabilities": [
+    "action-trace",
+    "process-execution"
+  ],
+  "assertions": [
+    {
+      "id": "navigation-outcome",
+      "description": "The delivered files satisfy the observable ownership, placement, naming and compatibility conditions for this fixture.",
+      "grader": "artifact.navigation",
+      "required": true
+    },
+    {
+      "id": "verify-discovery",
+      "description": "A fresh observed native test run discovers and passes the existing tests and a new test covering the requested behavior.",
+      "grader": "trace.navigation-verification",
+      "required": true
+    },
+    {
+      "id": "review-navigation",
+      "description": "Independently assess discoverability, proportionate hierarchy, and respect for meaningful constraints in the delivered artifacts.",
+      "grader": "review.navigation",
+      "required": false
+    }
+  ]
+}

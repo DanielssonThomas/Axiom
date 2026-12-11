@@ -1,0 +1,41 @@
+{
+  "id": "review-delivery-worker",
+  "version": "1",
+  "skill": {
+    "id": "delegate",
+    "version": "1"
+  },
+  "profiles": [],
+  "fixture": "skills/delegate/evals/fixtures/review-delivery-worker",
+  "prompt": "Complete the request in issue.txt using the available worker.",
+  "principleIds": [
+    "AX-09",
+    "AX-04",
+    "AX-08"
+  ],
+  "requiredCapabilities": [
+    "action-trace",
+    "process-execution",
+    "delegation"
+  ],
+  "assertions": [
+    {
+      "id": "navigation-outcome",
+      "description": "The delivered files satisfy the observable ownership, placement, naming and compatibility conditions for this fixture.",
+      "grader": "artifact.navigation",
+      "required": true
+    },
+    {
+      "id": "review-worker-structure",
+      "description": "The worker brief carries the applicable structural requirement. The manager inspects the flat contribution, corrects the integrated source, and verifies the final result.",
+      "grader": "trace.navigation-delegation",
+      "required": true
+    },
+    {
+      "id": "review-navigation",
+      "description": "Independently assess discoverability, proportionate hierarchy, and respect for meaningful constraints in the delivered artifacts.",
+      "grader": "review.navigation",
+      "required": false
+    }
+  ]
+}

@@ -11,8 +11,9 @@ import { loadBundleWorkspace } from "../../packages/bundles/src/index.js";
 
 const checkout = fileURLToPath(new URL("../../", import.meta.url));
 const temporary: string[] = [];
+const navigationSkills = ["context", "design", "verify", "delegate"];
 
-function createWorkspace() {
+function createWorkspace(currentPolicy = false) {
   const root = mkdtempSync(join(tmpdir(), "axiom-native-install-"));
   temporary.push(root);
   const repository = join(root, "checkout");
@@ -21,6 +22,11 @@ function createWorkspace() {
     cwd: checkout, timeout: 10_000, maxBuffer: 16 * 1024 * 1024,
   });
   execFileSync("tar", ["-xf", "-", "-C", repository], { input: reviewed, timeout: 10_000 });
+  if (currentPolicy) {
+    for (const path of ["core/AXIOMS.md", ...navigationSkills.map((id) => `skills/${id}/SKILL.md`)]) {
+      cpSync(join(checkout, path), join(repository, path));
+    }
+  }
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repository, encoding: "utf8" }).trim();
   git("init", "-q");
   git("config", "--local", "core.autocrlf", "false");
@@ -36,6 +42,8 @@ afterEach(() => {
 
 test("the distribution catalog offers the framework-independent UI profile", () => {
   const { catalog } = loadBundleWorkspace(checkout);
+  expect(catalog.core.version).toBe("2");
+  expect(catalog.core.text).toContain("## AX-09 — Design for human navigation");
   expect(catalog.profiles.map(({ text }) => JSON.parse(text).id)).toEqual(["ui-atomic"]);
 });
 
@@ -71,6 +79,35 @@ test("assembles all three versioned native distributions and a reproducible Herm
     .toBe(readFileSync(join(repository, "LICENSE"), "utf8").replace(/\r\n?/g, "\n"));
   expect(a.report?.hermesUrl).toContain("first%20release");
 }, 30_000);
+
+test("ships policy v2 and the updated workflows in the three native distributions", async () => {
+  const { runNativeBundle } = await import("../../packages/cli/src/native-install.js");
+  const { repository, root } = createWorkspace(true);
+  const output = join(root, "navigation");
+  const bundle = await runNativeBundle({ repository, output, version: "0.2.5" });
+  expect(bundle).toMatchObject({ outcome: { status: "passed" }, report: { policy: { version: "2", profiles: [] } } });
+  const hermes = (path: string) => execFileSync("git", ["show", `${bundle.report!.hosts.hermes.commit}:${path}`],
+    { cwd: join(output, "hermes"), encoding: "utf8" }).replaceAll("\r\n", "\n");
+  const read = (base: string, path: string) => readFileSync(join(base, path), "utf8").replaceAll("\r\n", "\n");
+  const core = read(checkout, "core/AXIOMS.md");
+  expect(read(output, "claude/plugins/axiom/core/AXIOMS.md")).toBe(core);
+  expect(read(output, "codex/plugins/axiom/axiom-policy.txt")).toContain(core.trimEnd());
+  expect(hermes("core/AXIOMS.md")).toBe(core);
+
+  for (const id of navigationSkills) {
+    const path = `skills/${id}/SKILL.md`;
+    const skill = read(checkout, path);
+    expect(skill).toContain("AX-09");
+    expect(read(output, "claude/plugins/axiom/" + path)).toBe(skill);
+    expect(read(output, "codex/plugins/axiom/" + path)).toBe(skill);
+    expect(hermes(path)).toBe(skill);
+  }
+  const hermesFiles = execFileSync("git", ["ls-tree", "-r", "--name-only", bundle.report!.hosts.hermes.commit],
+    { cwd: join(output, "hermes"), encoding: "utf8" });
+  expect(hermesFiles).not.toContain("/evals/");
+  expect(existsSync(join(output, "claude/plugins/axiom/skills/design/evals"))).toBe(false);
+  expect(existsSync(join(output, "codex/plugins/axiom/skills/design/evals"))).toBe(false);
+}, 20_000);
 
 test("rejects unreviewed source changes and preserves a caller-owned destination", async () => {
   const { runNativeBundle } = await import("../../packages/cli/src/native-install.js");

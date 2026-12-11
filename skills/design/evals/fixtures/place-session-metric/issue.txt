@@ -1,0 +1,3 @@
+Add sessionDuration(start, end) for metric collection. Return the elapsed
+milliseconds or zero when timestamps are reversed. Expose it via src/index.mjs
+and add coverage. Authentication and audit behavior are outside this issue.

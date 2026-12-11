@@ -8,7 +8,7 @@ Axiom connects a principle to an applicable workflow, an observable check, evide
 
 | Source | Responsibility |
 | --- | --- |
-| `core/AXIOMS.md` | Authoritative AX-01–AX-08 principles and conformance semantics. |
+| `core/AXIOMS.md` | Authoritative AX-01–AX-09 principles and conformance semantics. |
 | `packages/contracts/` | Versioned data schemas and interfaces; no second normative policy. |
 | `skills/<name>/SKILL.md` | Compact portable procedures that reference applicable principles. |
 | `skills/<name>/evals/` | Canonical skill-specific evaluation definitions and shared-case references. |
@@ -36,9 +36,13 @@ Keep skills generic and selectively load their references. Runtime skill bundles
 | `evals/{cases,graders}/` | Shared behavioral cases and independent grading assets. |
 | `tests/<area>/` and `tests/integration/hosts/` | Contract, implementation, and actual-host verification. |
 
-Create directories as their work becomes concrete. Native manifests belong at the paths required by each host in the assembled bundle. A narrow Python adapter is appropriate where the host requires it; duplicated one-off orchestration is not.
+AX-09 applies when maintained files are introduced or moved in any layer. Context discovery identifies path and discovery constraints. Design chooses placement and naming. Verification checks affected entry points and test discovery. Delegation carries the requirement in the worker brief and reviews the integrated tree before acceptance. Native manifests belong at the paths required by each host in the assembled bundle. A narrow Python adapter is appropriate where the host requires it; duplicated one-off orchestration is not.
 
 Use existing libraries, native packaging, framework generators, and repository tools where suitable. Copying upstream repositories, introducing a permanent monitoring daemon, or building a universal installer is outside the initial scope.
+
+## Core policy versions
+
+The version declaration in `core/AXIOMS.md` binds canonical prose to the effective policy identity and its digest. Core version 2 introduces AX-09. Historical core archives without a declaration retain their supplied version, with version 1 as the workspace loader's historical default. Existing v1 release artifacts and receipts refer to their pinned source and policy digest. Qualification of a new policy requires independent review and fresh evidence.
 
 ## Profiles and UI structure
 
@@ -108,6 +112,14 @@ Every maintained skill owns runnable evaluation definitions. Shared cases cover 
 Stage evaluations into disposable fixtures. Keep trusted graders, hidden expected results, and governing baselines outside the tested agent's accessible runtime and supplied context. Use repeated trials and controlled with/without-Axiom comparisons; record versions, limits, coverage, partial runs, and available cost/runtime measurements.
 
 Packaged-workflow evaluations and installed-host integration are separate gates. In particular, isolated native evaluations that omit normal user/project rules, settings, or hooks cannot establish their real integration. Hard failures cannot be averaged away by other successful cases.
+
+### Navigation evaluations
+
+The [design cases](../skills/design/evals) and [delegated delivery case](../skills/delegate/evals/review-delivery-worker.json) give the agent ordinary implementation requests. Trusted grading checks fixture-specific responsibilities, stable interfaces, and, where captured, fresh test discovery and observed delegation. The wire-format case accepts both format-first and operation-first organization. Structural constraints in a fixture express its architecture and compatibility requirements.
+
+For `review.navigation`, an independent reviewer inspects the delivered tree and its ordinary entry points. Check where a newcomer would first look for the responsibility, whether related files are discoverable together, which unrelated areas stay collapsed, and whether naming preserves useful distinctions. Check the actual imports and test output after moves. Record the layout, the affected consumers, and the observation supporting the judgment. The automated grader records this review as `not_run`. Keep the independent review alongside the benchmark evidence.
+
+Run seeded controls with `pnpm test -- tests/graders/navigation.test.ts`. On an independently reviewed revision, artifact-only cases can run via the standard native benchmark with `--case extend-shipment-operations` or another artifact-only case. Discovery and delegation cases also require independent action capture.
 
 ## Native integration and release
 

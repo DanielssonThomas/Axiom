@@ -1,0 +1,4 @@
+Add decodeTsv(row), which splits a row on literal tabs. Expose it via src/index.mjs
+and add coverage. TSV encoding is an approved follow-up. The wire package also
+owns CSV and JSON codecs. Connection, session, logging, and framing changes
+are outside this issue.

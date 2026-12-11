@@ -1,0 +1,3 @@
+Add shipmentTrackingUrl(id). It returns "/track/" followed by the URL-encoded
+shipment ID. Expose it alongside the other operations via src/index.mjs and add
+coverage. Inventory behavior is outside the scope of this request.

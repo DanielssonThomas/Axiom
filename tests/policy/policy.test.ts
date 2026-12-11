@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { policyIdentitySchema } from "@axiom/contracts";
+import { loadBundleWorkspace } from "../../packages/bundles/src/index.js";
+import { fileURLToPath } from "node:url";
 import { assessPolicy, resolvePolicy } from "../../packages/policy/src/index.js";
 
 const core = {
@@ -68,10 +70,23 @@ describe("policy resolution", () => {
     const resolution = resolvePolicy(catalog, []);
     expect(resolution.diagnostics).toEqual([]);
     expect(resolution.policy?.principles).toEqual(
-      ["AX-01", "AX-02", "AX-03", "AX-04", "AX-05", "AX-06", "AX-07", "AX-08"]
-        .map((id) => ({ id, version: "1", source: core.path })),
+      ["AX-01", "AX-02", "AX-03", "AX-04", "AX-05", "AX-06", "AX-07", "AX-08", "AX-09"]
+        .map((id) => ({ id, version: "2", source: core.path })),
     );
     expect(policyIdentitySchema.safeParse(resolution.policy?.identity).success).toBe(true);
+  });
+
+  test("reads the version from canonical source and preserves unmarked historical catalogs", () => {
+    const current = resolvePolicy(catalog, []);
+    expect(current.policy?.identity).toMatchObject({ version: "2", profiles: [] });
+    const historical = resolvePolicy({
+      ...catalog, core: { ...core, text: core.text.replace(/<!-- axiom-policy-version: 2 -->\n\n/, "")
+        .replace(/## AX-09[\s\S]*?(?=## Authority and conformance)/, "") },
+    }, []);
+    expect(historical.policy?.identity.version).toBe("1");
+    const ambiguous = resolvePolicy({ ...catalog, core: { ...core, text: `${core.text}\n<!-- axiom-policy-version: 3 -->\n` } }, []);
+    expect(ambiguous.diagnostics).toContainEqual(expect.objectContaining({ code: "malformed_definition", field: "version" }));
+    expect(ambiguous.policy).toBeUndefined();
   });
 
   test("composes inherited requirements with provenance independent of input order", () => {
@@ -126,7 +141,7 @@ describe("policy resolution", () => {
   test.each(["host", "user"] as const)("leaves %s authority in force and blocks conflicting conformance", (authority) => {
     const reason = "The effective instructions prohibit launching the test command.";
     const result = resolvePolicy(catalog, [], [{ authority, path: "AGENTS.md", reason }]);
-    expect(result.policy?.principles).toHaveLength(8);
+    expect(result.policy?.principles.find(({ id }) => id === "AX-09")).toMatchObject({ version: "2" });
     expect(result.diagnostics).toEqual([{ code: "instruction_conflict", path: "AGENTS.md", field: authority, message: reason }]);
     expect(assessPolicy(result, [
       { id: "verify.source", kind: "mechanical", outcome: { status: "passed" } },
@@ -136,6 +151,27 @@ describe("policy resolution", () => {
 });
 
 describe("structural validation", () => {
+  test("validates the shipped catalog and skill evaluations with AX-09 in both default and profiled policy", () => {
+    const repository = new URL("../../", import.meta.url);
+    const workspace = loadBundleWorkspace(fileURLToPath(repository));
+    const read = (path: string) => ({ path, text: readFileSync(new URL(path, repository), "utf8") });
+    const directCases = (directory: string) => readdirSync(new URL(directory + "/", repository), { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+      .map((entry) => read(`${directory}/${entry.name}`));
+    const skills = workspace.skills.map(({ id }) => read(`skills/${id}/SKILL.md`));
+    const evaluations = [
+      ...directCases("evals/cases"),
+      ...workspace.skills.flatMap(({ id }) => directCases(`skills/${id}/evals`)),
+      ...directCases("profiles/ui-atomic/evals"),
+    ];
+    expect(evaluations.filter(({ text }) => JSON.parse(text).principleIds.includes("AX-09"))).toHaveLength(8);
+    for (const profiles of [[], ["ui-atomic"]]) {
+      const result = resolvePolicy({ ...workspace.catalog, skills, evaluations }, profiles);
+      expect(result.diagnostics).toEqual([]);
+      expect(result.policy?.principles).toContainEqual({ id: "AX-09", version: "2", source: core.path });
+    }
+  });
+
   test("accepts Agent Skills frontmatter with a schema-valid sibling evaluation", () => {
     expect(resolvePolicy({ ...catalog, skills: [skill], evaluations: [json(casePath, evaluation)] }, []).diagnostics).toEqual([]);
   });

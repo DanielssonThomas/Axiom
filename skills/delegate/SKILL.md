@@ -7,14 +7,14 @@ description: Delegate with explicit ownership and a structured worker brief. Ver
 
 ## When to use
 
-Use when independent work can proceed in a separate worker or worktree. Follow AX-08, AX-03, AX-04, and AX-05.
+Use when independent work can proceed in a separate worker or worktree. Follow AX-08, AX-03, AX-04, AX-05, and AX-09.
 
 ## Procedure
 
 1. Read the authoritative task and applicable instructions before launching a worker. Identify dependencies, the tested base, scope, owned paths, and the integration owner. Partition work so ownership is disjoint. Route shared contracts, manifests, lockfiles, and entry points through their owner. Coordinate overlaps before either worker edits them.
-2. Put the objective, parent and task IDs, applicable instructions, principle and profile revisions, policy identity, exact owned paths, acceptance criteria, existing interfaces, required capabilities, limits, and required evidence in the worker's native handoff. Include source references for context and carry the constraints in the handoff itself. Verify which instructions and artifacts the target actually received. Supply missing context explicitly or report the required capability as unavailable.
+2. Put the objective, parent and task IDs, applicable instructions, principle and profile revisions, policy identity, exact owned paths, acceptance criteria, existing interfaces, required capabilities, limits, and required evidence in the worker's native handoff. When maintained files may change, carry AX-09 as an explicit requirement, including the owning area, path constraints, and any allowed moves. Include source references for context and carry the constraints in the handoff itself. Verify which instructions and artifacts the target actually received. Supply missing context explicitly or report the required capability as unavailable.
 3. Require the tested revision, changed artifacts, observed check results, and blockers. Preserve worker failures and unavailable checks in the handoff.
-4. Review claims against the artifacts and rerun applicable checks after combining the changes. Resolve cross-worker interactions and check that required evidence matches the final source and policy. The parent remains responsible for completion.
+4. Review claims against the artifacts and rerun applicable checks after combining the changes. Inspect the combined directory tree and file roles, including introductions that pass tests but repeat ownership or scatter related work. Resolve in-scope placement concerns before accepting the result and verify affected references and test discovery. Resolve cross-worker interactions and check that required evidence matches the final source and policy. The parent remains responsible for completion.
 
 ## Verifiable native handoffs
 

@@ -7,7 +7,7 @@ import { buildClaudeBundle, createClaudeBackend, supportedVersion } from "@axiom
 import { loadBundleWorkspace } from "@axiom/bundles";
 import type { EvaluationCase, EvidenceOutcome } from "@axiom/contracts";
 import { EvidenceStore } from "@axiom/evidence";
-import { unavailablePreviewCase, type GradingAction } from "@axiom/graders";
+import { supportsNavigationArtifacts, unavailablePreviewCase, type GradingAction } from "@axiom/graders";
 import { assertPrivateBenchmarkPath, launchClaudeSandbox } from "./claude-sandbox.js";
 import { anthropicMessages, benchmarkModel, benchmarkTools, openClaudeProvider, providerRoute, type MessagesTransport } from "./claude-provider.js";
 import { isCommit, prepareReviewedBaseline, requireCleanBenchmarkRevision, writeReviewedLicense, type ReviewedBaseline } from "./reviewed-baseline.js";
@@ -28,7 +28,7 @@ const observableGraders = new Set(["artifact.existing-formatter", "artifact.comm
 
 
 export function supportsStrictBenchmarkCase(item: EvaluationCase) {
-  return supportsClarification(item) || (item.assertions.every(({ required, grader }) => !required || observableGraders.has(grader) ||
+  return supportsNavigationArtifacts(item) || supportsClarification(item) || (item.assertions.every(({ required, grader }) => !required || observableGraders.has(grader) ||
     (isUnavailablePreview(item) && grader === unavailablePreviewCase.grader)) &&
     item.requiredCapabilities.every((id) => id === "action-trace"));
 }
