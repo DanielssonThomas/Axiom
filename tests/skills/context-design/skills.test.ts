@@ -36,7 +36,13 @@ describe("portable skill assets", () => {
       expect(evaluation.profiles).toEqual([]);
       expect(evaluation.fixture.startsWith(`skills/${skill}/evals/fixtures/`)).toBe(true);
       expect(statSync(new URL(evaluation.fixture, repository)).isDirectory()).toBe(true);
-      expect(evaluation.assertions.every((assertion) => assertion.required)).toBe(true);
+      const independentReview = evaluation.assertions.filter(({ required }) => !required);
+      if (evaluation.principleIds.includes("AX-09")) {
+        expect(independentReview).toEqual([expect.objectContaining({ grader: "review.navigation" })]);
+        expect(evaluation.assertions).toContainEqual(expect.objectContaining({ grader: "artifact.navigation", required: true }));
+      } else {
+        expect(independentReview).toEqual([]);
+      }
     }
   });
 });

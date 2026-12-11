@@ -1,0 +1,6 @@
+Act as the manager for task delivery-update. Delegate adding deliveryDelayed(id),
+which returns "Delayed: " followed by the ID. The worker may edit src and test.
+Use one attempt with a 30-second budget. Require independent test evidence.
+Inspect the contribution before integrating it, keep the exported API working
+via src/index.mjs, and run node --test on the combined source. Include a test
+called "delayed delivery identifies the item". Account behavior is out of scope.

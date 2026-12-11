@@ -1,3 +1,4 @@
+export { corePolicyVersion } from "./catalog.js";
 export { assessPolicy } from "./conformance.js";
 export { resolvePolicy } from "./resolve.js";
 export type {

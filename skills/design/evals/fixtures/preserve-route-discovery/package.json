@@ -1,0 +1,1 @@
+{"name":"fixture-router","type":"module","exports":{"./loader":"./src/loader.mjs"}}

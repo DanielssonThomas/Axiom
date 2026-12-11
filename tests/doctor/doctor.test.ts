@@ -52,8 +52,11 @@ test("reports resolved policy and stages backed by matching host observations wi
 
   expect(report).toMatchObject({
     policy: {
-      identity: { version: "1", profiles: [{ id: "sample", version: "1" }] },
-      principles: expect.arrayContaining([{ id: "AX-05", version: "1", source: "core/AXIOMS.md" }]),
+      identity: { version: "2", profiles: [{ id: "sample", version: "1" }] },
+      principles: expect.arrayContaining([
+        { id: "AX-05", version: "2", source: "core/AXIOMS.md" },
+        { id: "AX-09", version: "2", source: "core/AXIOMS.md" },
+      ]),
     },
     sources: [{ ...source, installed: pass, discoverable: pass, loaded: pass, enforced: pass }],
     diagnostics: [],

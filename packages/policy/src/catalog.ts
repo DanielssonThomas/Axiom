@@ -25,7 +25,25 @@ function reportDefinitionIssues(path: string, issues: readonly Issue[], report: 
   }
 }
 
+/** The canonical declaration takes precedence over metadata supplied for unmarked archives. */
+export function corePolicyVersion(text: string, historicalVersion: string): string {
+  const declarations = text.split(/\r?\n/).filter((line) => /^\s*<!--\s*axiom-policy-version\b/.test(line));
+  if (!declarations.length) return historicalVersion;
+  const version = /^<!-- axiom-policy-version: ([1-9]\d*) -->$/.exec(declarations[0]!)?.[1];
+  if (declarations.length !== 1 || !version) {
+    throw new Error("Expected one canonical core policy version declaration.");
+  }
+  return version;
+}
+
 export function readCorePolicy(core: PolicyCatalog["core"], report: Report) {
+  let version: string;
+  try {
+    version = corePolicyVersion(core.text, core.version);
+  } catch (error) {
+    report("malformed_definition", core.path, "version", (error as Error).message);
+    return;
+  }
   const seen = new Set<string>();
   const principles = [];
   const headings = core.text.split(/\r?\n/).entries();
@@ -42,10 +60,10 @@ export function readCorePolicy(core: PolicyCatalog["core"], report: Report) {
       continue;
     }
     seen.add(id.data);
-    principles.push({ id: id.data, version: core.version, source: core.path });
+    principles.push({ id: id.data, version, source: core.path });
   }
 
-  const parsed = policyDefinitionSchema.safeParse({ version: core.version, principles });
+  const parsed = policyDefinitionSchema.safeParse({ version, principles });
   if (parsed.success) return parsed.data;
   reportDefinitionIssues(core.path, parsed.error.issues, report);
 }

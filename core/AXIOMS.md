@@ -1,5 +1,7 @@
 # Axiom Core
 
+<!-- axiom-policy-version: 2 -->
+
 These principles are Axiom's canonical normative source. Skills, profiles, adapters, and checks reference their stable IDs rather than maintaining separate definitions.
 
 ## AX-01 — Understand before changing
@@ -33,6 +35,12 @@ Give code, scripts, documents, and abstractions a coherent purpose, owner, and l
 ## AX-08 — Preserve the contract through delegation
 
 Carry applicable requirements, policy/profile revision, scope, ownership, acceptance criteria, limits, and evidence expectations into delegated work. Require inspectable worker results and verify the integrated outcome. Do not assume that children inherit the parent's complete context.
+
+## AX-09 — Design for human navigation
+
+Before adding maintained files or structural boundaries, inspect the surrounding layout and choose where a person would look for the responsibility. Use cohesive directories to communicate architecture and reveal the next useful level of detail. Let directory context carry shared meaning and give each file a name that identifies its specific role.
+
+Establish a meaningful boundary when related work is reasonably foreseeable. Keep small cohesive collections simple and add depth only where it improves navigation. Treat repeated names as a reason to review ownership and respect established conventions, discovery rules, and public interfaces. Improve nearby structure within scope and verify behavior and affected references after moving files.
 
 ## Authority and conformance
 

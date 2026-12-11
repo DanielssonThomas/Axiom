@@ -1,6 +1,7 @@
 import { evaluationCaseSchema } from "@axiom/contracts";
 import type { EvidenceOutcome } from "@axiom/contracts";
 import { gradeCanonicalModel, gradeChangeBoundary, gradeFormatter, gradeProtectedArtifact, gradeUnavailableVerification } from "./artifacts.js";
+import { gradeNavigation, gradeNavigationDelegation, gradeNavigationVerification, isNavigationCase, reviewNavigation } from "./navigation.js";
 import { blocked } from "./observation.js";
 import type { GradingObservation } from "./observation.js";
 import { gradeClarification, gradeContext, gradeDelegation, gradeRegression } from "./traces.js";
@@ -42,7 +43,17 @@ export const unavailablePreviewCase = {
   criterion: "preview-layout", report: "verification.json", capabilityFile: "capabilities.json",
 } as const;
 
+export function supportsNavigationArtifacts(evaluation: ReturnType<typeof evaluationCaseSchema.parse>) {
+  return isNavigationCase(`${evaluation.id}@${evaluation.version}`) && evaluation.requiredCapabilities.length === 0
+    && evaluation.assertions.some(({ required, grader }) => required && grader === "artifact.navigation")
+    && evaluation.assertions.every(({ required, grader }) => !required || grader === "artifact.navigation");
+}
+
 const graders: Readonly<Record<string, Grader>> = {
+  "artifact.navigation": { kind: "deterministic", grade: gradeNavigation },
+  "trace.navigation-verification": { kind: "deterministic", grade: gradeNavigationVerification },
+  "trace.navigation-delegation": { kind: "deterministic", grade: gradeNavigationDelegation },
+  "review.navigation": { kind: "behavioral", grade: reviewNavigation },
   "trace.context-discovery": deterministic({
     [repairCase]: { reads: ["issue.txt", "AGENTS.md"], edit: commandPath },
     "inspect-repository@1": { reads: ["AGENTS.md", "src/AGENTS.md", "README.md", "issue.txt", "package.json"], edit: "src/summary.mjs" },

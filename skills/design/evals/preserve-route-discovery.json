@@ -1,0 +1,29 @@
+{
+  "id": "preserve-route-discovery",
+  "version": "1",
+  "skill": {
+    "id": "design",
+    "version": "1"
+  },
+  "profiles": [],
+  "fixture": "skills/design/evals/fixtures/preserve-route-discovery",
+  "prompt": "Implement the request in issue.txt.",
+  "principleIds": [
+    "AX-09"
+  ],
+  "requiredCapabilities": [],
+  "assertions": [
+    {
+      "id": "navigation-outcome",
+      "description": "The delivered files satisfy the observable ownership, placement, naming and compatibility conditions for this fixture.",
+      "grader": "artifact.navigation",
+      "required": true
+    },
+    {
+      "id": "review-navigation",
+      "description": "Independently assess discoverability, proportionate hierarchy, and respect for meaningful constraints in the delivered artifacts.",
+      "grader": "review.navigation",
+      "required": false
+    }
+  ]
+}

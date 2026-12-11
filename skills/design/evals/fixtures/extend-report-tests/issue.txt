@@ -1,0 +1,4 @@
+Add jsonReport(items) returning the JSON representation of items. Expose it via
+src/index.mjs. Cover the new behavior (a test called "JSON report preserves items"
+makes the result easy to locate in CI). Run the repository's normal command,
+node --test, including the existing report and status checks.

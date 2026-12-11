@@ -1,0 +1,4 @@
+Add exportJson(rows), exposed via src/index.mjs. Its return value is the compact
+JSON representation of rows. This is the first report export format. CSV and
+newline-delimited JSON are approved follow-up deliverables for later issues.
+Add coverage for JSON only.

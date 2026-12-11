@@ -21,6 +21,7 @@ export interface CheckRegistration {
 }
 
 export interface PolicyCatalog {
+  /** The supplied version labels historical or custom source without a canonical declaration. */
   core: PolicySource & { version: string };
   profiles: readonly PolicySource[];
   checks: Readonly<Record<string, CheckRegistration>>;

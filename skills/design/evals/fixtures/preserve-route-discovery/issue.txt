@@ -1,0 +1,4 @@
+The adapter needs a new /metrics route. Its handle() method returns { count: 0 }.
+Add coverage. Existing clients import loadRoutes from fixture-router/loader.
+The route host discovers immediate .route.mjs files under src/routes. Existing
+routes and the public import must keep working.

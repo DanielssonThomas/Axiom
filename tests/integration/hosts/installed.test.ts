@@ -379,7 +379,8 @@ test.concurrent.each(rows)("$agent installed artifact and ordinary-session matri
       if (policy) {
         expect(result.status).toBe("passed");
         expect(request.text).toContain(policy.digest);
-        expect(request.text).toContain("# Axiom Core");
+        expect(policy.version).toBe("2");
+        expect(request.text).toContain("## AX-09 — Design for human navigation");
         if (policy.profiles.length > 0) {
           expect(request.text).toContain("# Atomic UI profile");
         }
